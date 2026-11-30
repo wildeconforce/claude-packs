@@ -1,0 +1,17 @@
+{
+  "name": "ask-video",
+  "version": "0.1.0",
+  "description": "영상 제작 팩 — 대본부터 음성·자막·편집·썸네일·업로드까지 쇼츠/롱폼 제작 체크리스트와 카메라 언어 가이드",
+  "author": {
+    "name": "wildeconforce"
+  },
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "shorts",
+    "youtube",
+    "tts",
+    "ffmpeg",
+    "korean"
+  ]
+}

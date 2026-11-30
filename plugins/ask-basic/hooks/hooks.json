@@ -1,0 +1,17 @@
+{
+  "description": "세션이 시작될 때, 에이전트 스타터팩의 팩들이 지난 세션 이후 업데이트됐으면 무엇이 바뀌었는지 한 번만 알려준다.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/pack-update-notice.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

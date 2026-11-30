@@ -1,0 +1,15 @@
+{
+  "name": "ask-coupang-partners",
+  "version": "0.1.0",
+  "description": "쿠팡 파트너스 제휴 마케팅 팩 — 링크 만들기, 공정위 대가성 문구, 블로그/쇼츠/릴스 템플릿, 운영 규칙",
+  "author": {
+    "name": "wildeconforce"
+  },
+  "license": "MIT",
+  "keywords": [
+    "coupang",
+    "affiliate",
+    "쿠팡파트너스",
+    "제휴마케팅"
+  ]
+}

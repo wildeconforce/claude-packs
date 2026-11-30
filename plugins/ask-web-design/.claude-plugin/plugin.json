@@ -1,0 +1,16 @@
+{
+  "name": "ask-web-design",
+  "version": "0.1.0",
+  "description": "웹 디자인 팩 — 한국어 우선 모바일 랜딩페이지 설계, 접근성·성능 체크, 배포 흐름 가이드",
+  "author": {
+    "name": "wildeconforce"
+  },
+  "license": "MIT",
+  "keywords": [
+    "web-design",
+    "landing-page",
+    "accessibility",
+    "deploy",
+    "korean"
+  ]
+}

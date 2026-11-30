@@ -1,0 +1,16 @@
+{
+  "name": "ask-shopping-shorts",
+  "version": "0.1.0",
+  "description": "쇼핑 쇼츠 팩 — 상품 사진으로 세로 영상 제작, 가격·후기 자막, 광고 고지, 유튜브/인스타 템플릿",
+  "author": {
+    "name": "wildeconforce"
+  },
+  "license": "MIT",
+  "keywords": [
+    "shopping",
+    "shorts",
+    "reels",
+    "쇼핑쇼츠",
+    "커머스"
+  ]
+}
