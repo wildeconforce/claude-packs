@@ -131,3 +131,64 @@ auto-update" 절)를 직접 fetch해서 정확한 우선순위도 확인했다. 
 claude plugin validate <path> [--json] [--strict] [--profile directory]
 ```
 "플러그인 또는 마켓플레이스 매니페스트, 혹은 디렉터리 안의 skills/agents/commands를 검증." `--strict`는 경고도 실패로 처리(배포 전 CI용), `--profile directory`는 마켓플레이스 제출 기준(README 누락 등)까지 추가 검사. 이 저장소의 마켓플레이스와 5개 플러그인 전부에 대해 격리 설정으로 실행한 결과는 `docs/CONTRACT.md`의 "검증 결과" 절 참고.
+
+## 8. 마켓플레이스를 브랜치/ref에 고정하는 문법 — 2차 보안점검 1.1(다)/6.3 "확인 필요" 해소
+
+`code.claude.com/docs/en/plugins/host-marketplace`와
+`code.claude.com/docs/en/plugins/cli-reference`를 WebFetch로 직접 열어
+확인(확인일: 2026-12-01). `claude plugin marketplace add --help`는 이
+세션에서 실행했을 때 일반 CLI 도움말로 흘러서 서브커맨드 전용 출력을
+얻지 못했다 — 아래는 **공식 문서 원문 확인**이 근거다.
+
+- `claude plugin marketplace add <source>`의 `<source>`가 GitHub 저장소
+  형태(`owner/repo`)일 때: **`owner/repo#ref`** 또는 **`owner/repo@ref`**
+  둘 다 브랜치나 태그에 고정한다. `ref`를 안 쓰면 그 저장소의 기본
+  브랜치를 따라간다(고정 없음 — 2차 점검 1.1이 치명으로 지적한 바로 그
+  상태).
+  - 공식 문서 "Host and maintain a marketplace" 원문: "To pin a branch or
+    tag of a GitHub or git-URL marketplace, tell users to append `#<ref>`,
+    as in `your-org/your-marketplace#stable`."
+  - CLI 레퍼런스의 `<source>` 표: `owner/repo`, `owner/repo#ref`, 또는
+    `owner/repo@ref` → source type `github` → "Clones the GitHub
+    repository, pinned to `ref` when given."
+- 같은 문서가 안내하는 운영 방식("Run release channels")은 **스테이블/
+  최신 두 마켓플레이스를 따로 호스팅**하는 것이지만, 우리는 마켓플레이스
+  하나(`wildeconforce-packs`)를 쓰고 **브랜치로만** 나눈다(`main`
+  개발 / `stable` 배포) — 이 경우 설치기는 그냥
+  `wildeconforce/claude-packs#stable`로 추가하면 된다. 플러그인 엔트리의
+  `ref`/`sha` 필드(마켓플레이스 전체가 아니라 플러그인 1개를 고정하는
+  용도)는 우리 플러그인들이 전부 로컬 상대경로 소스(`"./plugins/<name>"`)라
+  해당하지 않는다 — 전체가 마켓플레이스 체크아웃 안에서 같이 움직인다.
+- 비공개 저장소에서도 이 `#ref` 문법이 그대로 동작하는지(= `owner/repo#ref`
+  형태로 비공개 저장소를 clone)는 문서상 당연히 될 것으로 보이나(같은 문서의
+  "Grant access to a private marketplace" 절이 비공개 저장소의 git 인증
+  방법만 다루고 `#ref` 형태 자체를 막는다는 언급은 없음) 이 세션이 실제
+  `git clone`까지 실행해서 확인하지는 못했다(계약상 금지 — 8번 "미검증"
+  참고).
+
+## 9. Bash 허용 규칙 문법 — `Bash(cmd *)` 공백형과 `Bash(cmd:*)` 콜론형은 동일
+
+`code.claude.com/docs/en/permissions`를 WebFetch로 직접 확인(확인일
+2026-12-01). `tests/check-packs.ps1`의 allowed-tools 정책 검사를 설계하기
+위해 확인한 내용:
+
+- "The `:*` suffix is an equivalent way to write a trailing wildcard, so
+  `Bash(ls:*)` matches the same commands as `Bash(ls *)`." — 즉
+  **`Bash(ffmpeg *)`와 `Bash(ffmpeg:*)`는 완전히 같은 규칙**이다. 이
+  저장소는 공식 `plugin-dev` 스킬의 문서(`Bash(git:*)` 식)와 맞춰 콜론형을
+  기본으로 쓰지만, 공식 외부 플러그인(telegram/discord의 `access`/
+  `configure` 스킬)은 공백형(`Bash(ls *)`)을 실제로 쓰고 있어 둘 다
+  유효하다 — `check-packs.ps1`의 정규식은 두 표기를 모두 잡는다.
+- "A `*` at the end, with a space before it, also matches the bare
+  command." — `Bash(claude plugin list:*)`는 `claude plugin list`와
+  `claude plugin list --json` 둘 다 허용한다(따로 `Bash(claude plugin
+  list)` 규칙을 더 둘 필요 없음).
+- "Put the `*` after the subcommand... `Bash(git * main)` matches every
+  git subcommand" — 중간에 `*`를 두면 "그 자리에 올 수 있는 임의의
+  내용"으로 넓게 풀린다는 경고라서, 이 저장소의 `emergency-stop` 처럼
+  "이 파일 하나만 실행"이 목적인 규칙에는 중간 `*`를 함부로 쓰지 않고
+  고정 스크립트 이름(`ask-stop.cmd`)을 양쪽에서 감싸는 형태
+  (`Bash(*ask-stop.cmd*)`)로 최소화했다. 셸 연산자(`&&`, `;`, `|` 등)로
+  이어진 복합 명령은 **각 조각이 전부** 허용 규칙과 맞아야 승인 없이
+  돌아간다는 것도 같은 문서에서 확인(`Bash(safe-cmd *)`가 `safe-cmd &&
+  other-cmd`를 허용하지 않는다는 예시).

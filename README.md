@@ -24,10 +24,14 @@
 사람이 직접 클로드 코드에서 쓰려면:
 
 ```
-claude plugin marketplace add <이 저장소 경로 또는 git URL>
+claude plugin marketplace add <이 저장소 경로 또는 git URL>#stable
 claude plugin install ask-basic@wildeconforce-packs
 claude plugin install ask-video@wildeconforce-packs   # 필요한 팩만 더 설치
 ```
+
+`#stable`은 브랜치 고정이다(GitHub 소스라면 `owner/repo#stable` 형태) —
+개발은 `main`에서 하고, 설치기와 사용자는 `stable`만 따라간다. 정확한
+근거는 `docs/FORMAT-NOTES.md` 8번 참고.
 
 설치/삭제 후에는 클로드 코드를 재시작해야 적용됩니다. "에이전트 스타터팩"
 설치기를 쓰는 경우에는 설치기의 팩 화면에서 체크박스로 고르면 위 명령이
@@ -42,6 +46,7 @@ plugins/ask-*/                    팩 5개 (plugin.json + skills/ + README/CHANG
 docs/CONTRACT.md                  설치기 에이전트용 계약(이름, 스키마, 키 저장 방식, 비상정지, 자동 업데이트)
 docs/FORMAT-NOTES.md              클로드 코드 플러그인 포맷을 실제로 확인한 기록
 tests/check-packs.ps1             저장소 정합성·보안 자가검증 스크립트
+.github/workflows/check.yml       위 스크립트를 push/PR마다 돌리는 CI
 ```
 
 ## 만든 원칙

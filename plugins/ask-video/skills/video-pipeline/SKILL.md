@@ -6,7 +6,8 @@ allowed-tools:
   - Read
   - Write
   - Edit
-  - Bash
+  - "Bash(ffmpeg:*)"
+  - "Bash(ffprobe:*)"
 ---
 
 # 영상 제작 파이프라인
@@ -68,6 +69,12 @@ $synth.Speak("여기에 나레이션 문장을 넣는다")
 있으면 ElevenLabs 같은 서비스의 TTS REST API를 문장 단위로 호출해 wav/mp3를
 받는 스크립트를 짜 줄 수 있다. 키가 없거나 호출이 실패하면 **조용히 1번(윈도우
 내장)으로 자동 전환**한다 — 키가 없다고 멈추지 않는다.
+
+**키 값은 절대 출력하지 않는다.** 있는지만 확인한다: `[bool]$env:ELEVENLABS_API_KEY`.
+스크립트에는 키 값을 직접 적지 않고 실행할 때 환경변수에서 읽게 한다
+(`$env:ELEVENLABS_API_KEY`를 코드에서 참조만 하고 화면에 찍지 않음).
+`echo $env:ELEVENLABS_API_KEY`, `Get-ChildItem Env:`, `env`, `printenv`,
+`curl -v`(헤더가 그대로 출력됨) 같은, 값을 화면에 드러내는 명령은 쓰지 않는다.
 
 ## 3. 자막
 

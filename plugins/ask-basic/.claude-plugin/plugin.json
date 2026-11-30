@@ -1,6 +1,6 @@
 {
   "name": "ask-basic",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "에이전트 스타터팩 기본 팩 — 팩 관리, 매일 활동 보고, 비상 정지, 파일 정리, 웹 조사, 한국어 글쓰기",
   "author": {
     "name": "wildeconforce"

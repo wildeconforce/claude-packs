@@ -10,7 +10,7 @@
       "name": "ask-basic",
       "source": "./plugins/ask-basic",
       "description": "모든 사용자 기본 팩 — 팩 설치/삭제 관리, 매일 활동 보고, 비상 정지, 파일 정리, 웹 조사, 한국어 글쓰기",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "productivity",
       "author": {
         "name": "wildeconforce"
@@ -20,7 +20,7 @@
       "name": "ask-video",
       "source": "./plugins/ask-video",
       "description": "영상 제작 팩 — 대본·음성·자막·편집·썸네일·업로드까지 쇼츠/롱폼 제작 체크리스트와 품질 게이트",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "design",
       "author": {
         "name": "wildeconforce"
@@ -30,7 +30,7 @@
       "name": "ask-shopping-shorts",
       "source": "./plugins/ask-shopping-shorts",
       "description": "쇼핑 쇼츠 팩 — 상품 사진으로 세로 영상 제작, 가격·후기 자막, 광고 고지 문구, 유튜브/인스타 템플릿",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "design",
       "author": {
         "name": "wildeconforce"
@@ -40,7 +40,7 @@
       "name": "ask-coupang-partners",
       "source": "./plugins/ask-coupang-partners",
       "description": "쿠팡 파트너스 팩 — 제휴 링크 만들기, 공정위 대가성 문구, 블로그 포스트 템플릿, 운영 규칙",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "productivity",
       "author": {
         "name": "wildeconforce"
@@ -50,7 +50,7 @@
       "name": "ask-web-design",
       "source": "./plugins/ask-web-design",
       "description": "웹 디자인 팩 — 한국어 우선 랜딩페이지/홈페이지 설계, 모바일·접근성·성능, 배포 체크리스트",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "design",
       "author": {
         "name": "wildeconforce"

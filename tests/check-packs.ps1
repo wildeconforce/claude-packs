@@ -75,10 +75,25 @@ foreach ($d in $actualPluginDirs) {
     }
 }
 
+# 설치기(_agentkit) 쪽 허용 목록과 반드시 일치해야 하는 고정값들(계약, 임의로
+# 늘리지 말 것) — 늘리려면 설치기 쪽 허용 목록도 같이 바꿔야 한다.
+$ALLOWED_PACK_ENV = @('ELEVENLABS_API_KEY', 'COUPANG_ACCESS_KEY', 'COUPANG_SECRET_KEY')
+$ALLOWED_WINGET = @('Gyan.FFmpeg')
+$ID_TO_PLUGIN = @{
+    basic    = 'ask-basic'
+    video    = 'ask-video'
+    shopping = 'ask-shopping-shorts'
+    coupang  = 'ask-coupang-partners'
+    web      = 'ask-web-design'
+}
+
 $defaultTrueCount = 0
 foreach ($p in $packs) {
     if ($mpNames -notcontains $p.plugin) {
         Write-Fail "packs.json id '$($p.id)' 의 plugin '$($p.plugin)' 이 marketplace.json에 없음"
+    }
+    if ($ID_TO_PLUGIN.ContainsKey($p.id) -and $ID_TO_PLUGIN[$p.id] -ne $p.plugin) {
+        Write-Fail "packs.json id '$($p.id)' 은 plugin '$($ID_TO_PLUGIN[$p.id])' 여야 하는데 '$($p.plugin)' 임"
     }
     if ($p.default -eq $true) {
         $defaultTrueCount++
@@ -87,17 +102,31 @@ foreach ($p in $packs) {
         }
     }
     foreach ($k in $p.requires_keys) {
-        if (-not $k.env -or -not $k.label -or -not $k.how_to_get) {
-            Write-Fail "packs.json '$($p.id)' 의 requires_keys 항목에 env/label/how_to_get 중 빠진 값이 있음"
+        if (-not $k.env -or -not $k.label -or -not $k.how_to_get -or -not $k.url) {
+            Write-Fail "packs.json '$($p.id)' 의 requires_keys 항목에 env/label/how_to_get/url 중 빠진 값이 있음"
+        }
+        if ($k.env -and $ALLOWED_PACK_ENV -notcontains $k.env) {
+            Write-Fail "packs.json '$($p.id)' 의 requires_keys.env '$($k.env)' 가 허용 목록 밖임(설치기 allowlist와 불일치)"
+        }
+        if ($k.url -and $k.url -notmatch '^https://[^\s]+$') {
+            Write-Fail "packs.json '$($p.id)' 의 requires_keys.url '$($k.url)' 이 순수 https URL이 아님(설명 문장이 섞여 있으면 안 됨)"
+        }
+    }
+    foreach ($t in $p.external_tools) {
+        if ($t.winget -and $ALLOWED_WINGET -notcontains $t.winget) {
+            Write-Fail "packs.json '$($p.id)' 의 external_tools.winget '$($t.winget)' 이 허용 목록 밖임(설치기 allowlist와 불일치)"
         }
     }
 }
 if ($defaultTrueCount -ne 1) {
     Write-Fail "packs.json 에서 default:true 인 항목이 1개가 아니라 $defaultTrueCount 개"
 }
-Write-Pass "marketplace.json <-> plugins\ <-> packs.json 정합성 확인"
+Write-Pass "marketplace.json <-> plugins\ <-> packs.json 정합성 확인(+id/env/winget/url 고정값)"
 
-# 4) SKILL.md frontmatter (name + description) -------------------------------
+# 4) SKILL.md frontmatter (name + description) + allowed-tools 범위 검사 ------
+# allowed-tools 문법 참고(공식 문서 WebFetch로 확인, 2026-12-01):
+#   Bash(ls *) 와 Bash(ls:*) 는 동일하다(":*"는 트레일링 와일드카드의 대체 표기일 뿐).
+#   둘 다 아래 정규식에서 같이 잡는다([\s:]로 공백/콜론 모두 매치).
 $skillFiles = Get-ChildItem -Path $root -Recurse -File -Filter 'SKILL.md' |
     Where-Object { $_.FullName -notmatch '\\\.git\\' }
 foreach ($f in $skillFiles) {
@@ -121,8 +150,64 @@ foreach ($f in $skillFiles) {
     if ($frontmatter -notmatch '(?m)^description:\s*\S+') {
         Write-Fail "$($f.FullName) : frontmatter에 description: 없음"
     }
+
+    # 범위 없는 Bash 허용(= 전체 셸 허용) 금지
+    if ($frontmatter -match '(?m)^\s*-\s*["\x27]?Bash["\x27]?\s*$' -or
+        $frontmatter -match '(?m)allowed-tools:\s*["\x27]?Bash["\x27]?\s*(,|$)' -or
+        $frontmatter -match 'Bash\(\s*\*\s*\)') {
+        Write-Fail "$($f.FullName) : allowed-tools에 범위 없는 Bash(또는 Bash(*)) 허용이 있음"
+    }
+    # rm / mv 사전 허용 금지(승인 절차를 건너뜀 — file-organizer도 포함, 이동은 매번 승인받아야 함)
+    if ($frontmatter -match 'Bash\(\s*(rm|mv)\b[\s:]') {
+        Write-Fail "$($f.FullName) : allowed-tools에 rm/mv 사전 허용이 있음"
+    }
+    # claude plugin 허용은 list / marketplace list 까지만
+    if ($frontmatter -match 'Bash\(\s*claude\s+plugin\b[\s:]' -and
+        -not (
+            $frontmatter -match 'Bash\(\s*claude plugin list[\s:]' -or
+            $frontmatter -match 'Bash\(\s*claude plugin marketplace list[\s:]'
+        )) {
+        Write-Fail "$($f.FullName) : allowed-tools의 'claude plugin' 허용 범위가 list/marketplace list를 넘어섬"
+    }
+    # git 허용은 log / status 까지만
+    if ($frontmatter -match 'Bash\(\s*git\b[\s:]' -and
+        -not (
+            $frontmatter -match 'Bash\(\s*git log[\s:]' -or
+            $frontmatter -match 'Bash\(\s*git status[\s:]'
+        )) {
+        Write-Fail "$($f.FullName) : allowed-tools의 'git' 허용 범위가 log/status를 넘어섬"
+    }
+    # Write 허용 + 작업 폴더 밖 경로 언급이 같이 있으면 의심(작업 폴더 밖 쓰기 패턴)
+    if (($frontmatter -match '(?m)^\s*-\s*["\x27]?Write["\x27]?\s*$' -or
+         $frontmatter -match 'allowed-tools:.*\bWrite\b') -and
+        (Get-Content $f.FullName -Raw) -match 'LOCALAPPDATA|AgentStarterKit') {
+        Write-Fail "$($f.FullName) : Write 허용 + 작업 폴더 밖 경로(LOCALAPPDATA/AgentStarterKit) 언급이 같이 있음"
+    }
+
+    # 본문(frontmatter 밖)에 실행 유도 파이프 금지 — curl/iwr를 bash/iex/irm으로 넘기는 패턴
+    $body = ($lines[($endIdx + 1)..($lines.Count - 1)]) -join "`n"
+    if ($body -match '(curl|Invoke-WebRequest|iwr)\b[^\n]*\|\s*(bash|sh|iex|irm|Invoke-Expression)\b') {
+        Write-Fail "$($f.FullName) : 본문에 curl/Invoke-WebRequest 결과를 bash/iex/irm으로 실행하는 지시가 있음"
+    }
+    if ($body -match '\|\s*(iex|irm|Invoke-Expression)\b') {
+        Write-Fail "$($f.FullName) : 본문에 결과를 iex/irm/Invoke-Expression으로 실행하는 지시가 있음"
+    }
 }
-Write-Pass "SKILL.md $($skillFiles.Count)개 frontmatter 검사"
+Write-Pass "SKILL.md $($skillFiles.Count)개 frontmatter + allowed-tools 범위 + 실행유도 문구 검사"
+
+# 4.5) plugins\ 아래 실행 코드·훅·MCP 설정 금지 (tests\ 는 저장소 루트에 있어 범위 밖) ---
+$forbiddenNames = @('hooks.json', '.mcp.json')
+$forbiddenExt = @('.sh', '.ps1', '.cmd', '.bat', '.js', '.py')
+$forbiddenFiles = Get-ChildItem -Path "$root\plugins" -Recurse -File |
+    Where-Object { $forbiddenNames -contains $_.Name -or $forbiddenExt -contains $_.Extension }
+foreach ($f in $forbiddenFiles) {
+    Write-Fail "$($f.FullName) : 팩에는 실행 파일·훅·MCP 설정을 둘 수 없음(공개 배포 정책)"
+}
+$forbiddenDirs = Get-ChildItem -Path "$root\plugins" -Recurse -Directory -Filter 'hooks'
+foreach ($d in $forbiddenDirs) {
+    Write-Fail "$($d.FullName) : 팩에는 hooks\ 폴더를 둘 수 없음"
+}
+Write-Pass "plugins\ 아래 실행 코드/훅/MCP 설정 없음 확인"
 
 # 5) 비밀값 / 개인정보 패턴 검사 ----------------------------------------------
 # tests\ 폴더 자체는 제외한다 — 이 스크립트 안에 검사용 패턴 문자열이
@@ -131,11 +216,15 @@ $secretPatterns = @(
     @{ Name = 'Windows 사용자 경로(C:\Users\user)'; Regex = 'C:\\Users\\user\b' },
     @{ Name = '이메일 주소'; Regex = '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' },
     @{ Name = '한국 휴대폰 번호'; Regex = '01[0-9]-?\d{3,4}-?\d{4}' },
-    @{ Name = 'OpenAI 스타일 키'; Regex = 'sk-[A-Za-z0-9]{16,}' },
+    @{ Name = 'OpenAI 스타일 키(sk-)'; Regex = 'sk-[A-Za-z0-9]{16,}' },
+    @{ Name = '밑줄형 sk_ 스타일 키(ElevenLabs/Stripe 등)'; Regex = 'sk_[A-Za-z0-9]{16,}' },
     @{ Name = 'Google API 키'; Regex = 'AIza[A-Za-z0-9_\-]{20,}' },
     @{ Name = 'GitHub 토큰'; Regex = 'ghp_[A-Za-z0-9]{30,}' },
     @{ Name = 'Slack 토큰'; Regex = 'xox[baprs]-[A-Za-z0-9-]{10,}' },
-    @{ Name = '32자 이상 16진수 토큰'; Regex = '\b[0-9a-fA-F]{32,}\b' },
+    # \b(단어 경계)는 밑줄을 "단어 문자"로 취급해서 "KEY_<32자16진수>"처럼 밑줄 바로
+    # 뒤에 붙은 토큰을 놓친다(2차 점검 10.1 지적) — 16진수 문자 자체를 기준으로
+    # lookaround해서 밑줄이 앞에 붙어도 잡히게 한다.
+    @{ Name = '32자 이상 16진수 토큰'; Regex = '(?<![0-9a-fA-F])[0-9a-fA-F]{32,}(?![0-9a-fA-F])' },
     @{ Name = '잭의 비공개 채널/프로젝트 실명'; Regex = '(베리쿰|파스티|문베어|moonbear|사람사이이야기|daily-econ-history|wild-issue|wild[-_]?sniper|wildeconforce-site|3am tapes|husbands\.day)' }
 )
 $scanFiles = Get-ChildItem -Path $root -Recurse -File -Include *.md, *.json, *.ps1, *.sh |

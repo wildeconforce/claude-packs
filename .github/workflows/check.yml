@@ -1,0 +1,19 @@
+name: check-packs
+
+# tests/check-packs.ps1 을 push/PR마다 돌린다(2차 보안점검 1.2) — main/stable
+# 어느 쪽에 실행 코드·훅·넓은 allowed-tools·비밀값이 올라가는 것을 막는
+# 마지막 자동 관문. .github/ 는 plugins/ 밖이라 "팩에는 실행 코드 없음"
+# 정책의 적용 대상이 아니다.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check-packs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run tests/check-packs.ps1
+        shell: pwsh
+        run: ./tests/check-packs.ps1

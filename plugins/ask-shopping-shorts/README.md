@@ -1,5 +1,7 @@
 # ask-shopping-shorts — 쇼핑 쇼츠
 
+> 설치: `/plugin install ask-shopping-shorts --marketplace wildeconforce/claude-packs`
+
 상품 사진·영상을 받아서 가격·후기 자막이 붙은 세로형 쇼핑 쇼츠/릴스를
 기획하는 팩입니다. 일반 영상 제작 기본(TTS, 음량, 자막 규칙)은 `ask-video`
 팩과 같이 쓰면 더 좋습니다.

@@ -4,7 +4,7 @@ description: 유튜브 쇼츠/인스타 릴스/틱톡용 세로 영상(9:16)의 
 user-invocable: true
 allowed-tools:
   - Read
-  - Bash
+  - "Bash(ffprobe:*)"
 ---
 
 # 쇼츠 규격 체크리스트

@@ -6,7 +6,6 @@ allowed-tools:
   - Read
   - Write
   - Edit
-  - Bash
 ---
 
 # 웹 디자인 (한국어 우선)

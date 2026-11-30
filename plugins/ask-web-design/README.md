@@ -1,5 +1,7 @@
 # ask-web-design — 웹 디자인
 
+> 설치: `/plugin install ask-web-design --marketplace wildeconforce/claude-packs`
+
 한국어 랜딩페이지·홈페이지를 설계하고 배포 전에 점검하는 팩입니다. 키가
 필요 없습니다.
 

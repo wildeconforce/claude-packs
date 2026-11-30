@@ -1,5 +1,7 @@
 # ask-video — 영상 제작
 
+> 설치: `/plugin install ask-video --marketplace wildeconforce/claude-packs`
+
 유튜브 쇼츠/릴스/롱폼을 대본부터 음성·자막·편집·썸네일·업로드까지 만드는 팩입니다.
 **추가 키 없이도 전부 동작합니다** — 음성은 윈도우 내장 TTS(System.Speech), 조립은
 무료 ffmpeg로 합니다. ElevenLabs 같은 유료 TTS 키를 넣으면 더 자연스러운 음성으로
