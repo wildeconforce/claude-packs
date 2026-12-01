@@ -23,8 +23,8 @@ function Test-Utf8NoBom([System.IO.FileInfo]$File) {
 }
 
 # 1) JSON 전부 파싱 + BOM 없음 ------------------------------------------------
-$jsonFiles = Get-ChildItem -Path $root -Recurse -File -Filter *.json |
-    Where-Object { $_.FullName -notmatch '\\\.git\\' }
+$jsonFiles = Get-ChildItem -Path $root -Recurse -Force -File -Filter *.json |
+    Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' }
 foreach ($f in $jsonFiles) {
     Test-Utf8NoBom $f
     try {
@@ -36,8 +36,8 @@ foreach ($f in $jsonFiles) {
 Write-Pass "JSON 파일 $($jsonFiles.Count)개 파싱 + BOM 검사"
 
 # 2) Markdown BOM 없음 --------------------------------------------------------
-$mdFiles = Get-ChildItem -Path $root -Recurse -File -Filter *.md |
-    Where-Object { $_.FullName -notmatch '\\\.git\\' }
+$mdFiles = Get-ChildItem -Path $root -Recurse -Force -File -Filter *.md |
+    Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' }
 foreach ($f in $mdFiles) { Test-Utf8NoBom $f }
 Write-Pass "Markdown 파일 $($mdFiles.Count)개 BOM 검사"
 
@@ -127,8 +127,8 @@ Write-Pass "marketplace.json <-> plugins\ <-> packs.json 정합성 확인(+id/en
 # allowed-tools 문법 참고(공식 문서 WebFetch로 확인, 2026-12-01):
 #   Bash(ls *) 와 Bash(ls:*) 는 동일하다(":*"는 트레일링 와일드카드의 대체 표기일 뿐).
 #   둘 다 아래 정규식에서 같이 잡는다([\s:]로 공백/콜론 모두 매치).
-$skillFiles = Get-ChildItem -Path $root -Recurse -File -Filter 'SKILL.md' |
-    Where-Object { $_.FullName -notmatch '\\\.git\\' }
+$skillFiles = Get-ChildItem -Path $root -Recurse -Force -File -Filter 'SKILL.md' |
+    Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' }
 foreach ($f in $skillFiles) {
     $lines = Get-Content $f.FullName
     if ($lines.Count -lt 2 -or $lines[0] -ne '---') {
@@ -198,12 +198,12 @@ Write-Pass "SKILL.md $($skillFiles.Count)개 frontmatter + allowed-tools 범위 
 # 4.5) plugins\ 아래 실행 코드·훅·MCP 설정 금지 (tests\ 는 저장소 루트에 있어 범위 밖) ---
 $forbiddenNames = @('hooks.json', '.mcp.json')
 $forbiddenExt = @('.sh', '.ps1', '.cmd', '.bat', '.js', '.py')
-$forbiddenFiles = Get-ChildItem -Path "$root\plugins" -Recurse -File |
+$forbiddenFiles = Get-ChildItem -Path "$root\plugins" -Recurse -Force -File |
     Where-Object { $forbiddenNames -contains $_.Name -or $forbiddenExt -contains $_.Extension }
 foreach ($f in $forbiddenFiles) {
     Write-Fail "$($f.FullName) : 팩에는 실행 파일·훅·MCP 설정을 둘 수 없음(공개 배포 정책)"
 }
-$forbiddenDirs = Get-ChildItem -Path "$root\plugins" -Recurse -Directory -Filter 'hooks'
+$forbiddenDirs = Get-ChildItem -Path "$root\plugins" -Recurse -Force -Directory -Filter 'hooks'
 foreach ($d in $forbiddenDirs) {
     Write-Fail "$($d.FullName) : 팩에는 hooks\ 폴더를 둘 수 없음"
 }
@@ -227,8 +227,8 @@ $secretPatterns = @(
     @{ Name = '32자 이상 16진수 토큰'; Regex = '(?<![0-9a-fA-F])[0-9a-fA-F]{32,}(?![0-9a-fA-F])' },
     @{ Name = '잭의 비공개 채널/프로젝트 실명'; Regex = '(베리쿰|파스티|문베어|moonbear|사람사이이야기|daily-econ-history|wild-issue|wild[-_]?sniper|wildeconforce-site|3am tapes|husbands\.day)' }
 )
-$scanFiles = Get-ChildItem -Path $root -Recurse -File -Include *.md, *.json, *.ps1, *.sh |
-    Where-Object { $_.FullName -notmatch '\\\.git\\' -and $_.FullName -notmatch '\\tests\\' }
+$scanFiles = Get-ChildItem -Path $root -Recurse -Force -File -Include *.md, *.json, *.ps1, *.sh |
+    Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' -and $_.FullName -notmatch '[\\/]tests[\\/]' }
 foreach ($f in $scanFiles) {
     $text = Get-Content $f.FullName -Raw
     foreach ($pattern in $secretPatterns) {
