@@ -40,7 +40,7 @@
       "name": "ask-coupang-partners",
       "source": "./plugins/ask-coupang-partners",
       "description": "쿠팡 파트너스 팩 — 제휴 링크 만들기, 공정위 대가성 문구, 블로그 포스트 템플릿, 운영 규칙",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "productivity",
       "author": {
         "name": "wildeconforce"
